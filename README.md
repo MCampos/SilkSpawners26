@@ -1,41 +1,72 @@
 # SilkSpawners26
 
-A small Paper plugin for Minecraft 26.3: mine a mob spawner with a **Silk Touch netherite
-pickaxe** and it drops as an item named after its mob ("Zombie Spawner"). Place it back down
-and the spawner keeps the same mob type, spawn delays, spawn count and ranges.
+![Paper](https://img.shields.io/badge/Paper-26.1%2B-00a8e8)
+![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-No dependencies. One listener, one config file, no commands.
+A small [Paper](https://papermc.io) plugin for Minecraft 26.x: mine a mob spawner with a **Silk Touch netherite pickaxe** and it drops as an item named after its mob ("Zombie Spawner"). Place it again and it keeps the same mob type, spawn delays, spawn count and ranges.
+
+No dependencies, one listener, one config file, no commands.
+
+## Features
+
+- **Faithful pickup.** The dropped item carries the broken spawner's full block-entity data, not just its mob type.
+- **Clean stacking.** Spawner items with the same mob and settings stack; different ones don't.
+- **Tool gate.** Netherite only by default, or any Silk Touch pickaxe.
+- **Balancing knobs.** A drop chance and an optional allow-list of mob types.
+- **Plays nicely with protection plugins.** Breaks that another plugin has already cancelled (a claim, a region) are ignored.
+- **Permission-controlled.** `silkspawners.pickup`, granted to everyone by default.
 
 ## How it works
 
-- Breaking a `SPAWNER` in survival or adventure mode with a Silk Touch netherite pickaxe
-  (any Silk Touch pickaxe if `require-netherite: false`) drops no XP and instead drops a
-  spawner item whose block-entity data is copied from the broken block.
-- Spawner items with the same mob and settings stack; different ones do not.
-- Placing the item restores the saved state. Paper applies the item's block-entity data on
-  placement by itself; the plugin re-applies it only if the placed block does not match.
-- Players need the permission `silkspawners.pickup` (default: everyone). Revoke it with a
-  permissions plugin to restrict pickup.
+- Breaking a `SPAWNER` in Survival or Adventure with a qualifying pickaxe cancels the vanilla XP drop and drops a spawner item whose block-entity data is copied from the broken block.
+- Placing the item restores that state. Paper applies an item's block-entity data on placement by itself; the plugin re-applies it only if the placed block doesn't match.
+- If the drop-chance roll fails, the spawner is simply destroyed, as in vanilla.
 
-## Config (`plugins/SilkSpawners26/config.yml`)
+## Configuration
 
-| Key                 | Default | Meaning                                                                      |
-|---------------------|---------|------------------------------------------------------------------------------|
-| `require-netherite` | `true`  | `false` lets any Silk Touch pickaxe pick up spawners                         |
-| `drop-chance`       | `1.0`   | Probability (0.0 to 1.0) that a mined spawner drops as an item               |
-| `allowed-mobs`      | `[]`    | Entity ids that may be picked up (`zombie`, `cave_spider`, ...); empty = all |
+`plugins/SilkSpawners26/config.yml`
 
-## Build
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `require-netherite` | `true` | `false` lets any Silk Touch pickaxe pick up spawners |
+| `drop-chance` | `1.0` | Probability (0.0–1.0) that a mined spawner drops as an item |
+| `allowed-mobs` | `[]` | Entity IDs that may be picked up (`zombie`, `cave_spider`, …); empty means all |
+
+Changes take effect after a restart.
+
+### Permissions
+
+| Node | Default | Grants |
+| --- | --- | --- |
+| `silkspawners.pickup` | everyone | Picking up spawners. Revoke it with a permissions plugin to restrict pickup to certain groups. |
+
+## Installation
+
+Put `SilkSpawners26-<version>.jar` in the server's `plugins/` folder and restart.
+
+## Building
 
 Requires JDK 25 and Maven 3.9+.
 
 ```bash
 mvn clean package
+# → target/SilkSpawners26-<version>.jar
 ```
 
-The plugin jar is written to `target/SilkSpawners26-<version>.jar`. Drop it into the server's
-`plugins/` folder and restart.
+## Project layout
+
+```
+src/main/java/dev/graygames/silkspawners/
+  SilkSpawnersPlugin.java   plugin entry point
+  SilkSpawnersConfig.java   typed config loader
+  SpawnerListener.java      break and place handling
+src/main/resources/
+  plugin.yml                metadata and permission
+  config.yml                defaults
+```
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
